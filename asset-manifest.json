@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/cell-activation-demo/static/css/main.e421410e.css",
-    "main.js": "/cell-activation-demo/static/js/main.83a6758a.js",
+    "main.css": "/cell-activation-demo/static/css/main.b5ba12bd.css",
+    "main.js": "/cell-activation-demo/static/js/main.78ef4d80.js",
     "index.html": "/cell-activation-demo/index.html",
-    "main.e421410e.css.map": "/cell-activation-demo/static/css/main.e421410e.css.map",
-    "main.83a6758a.js.map": "/cell-activation-demo/static/js/main.83a6758a.js.map"
+    "main.b5ba12bd.css.map": "/cell-activation-demo/static/css/main.b5ba12bd.css.map",
+    "main.78ef4d80.js.map": "/cell-activation-demo/static/js/main.78ef4d80.js.map"
   },
   "entrypoints": [
-    "static/css/main.e421410e.css",
-    "static/js/main.83a6758a.js"
+    "static/css/main.b5ba12bd.css",
+    "static/js/main.78ef4d80.js"
   ]
 }
