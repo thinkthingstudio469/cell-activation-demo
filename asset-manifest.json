@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/cell-activation-demo/static/css/main.e421410e.css",
+    "main.js": "/cell-activation-demo/static/js/main.83a6758a.js",
+    "index.html": "/cell-activation-demo/index.html",
+    "main.e421410e.css.map": "/cell-activation-demo/static/css/main.e421410e.css.map",
+    "main.83a6758a.js.map": "/cell-activation-demo/static/js/main.83a6758a.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e421410e.css",
+    "static/js/main.83a6758a.js"
+  ]
+}
