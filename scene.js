@@ -5,8 +5,11 @@
   const ctx = fig.getContext("2d");
   const img = new Image();
   let ready = false;
+  let off = null;
+  let octx = null;
+  let queued = false;
   img.onload = function () { ready = true; render(); };
-  img.src = "assets/figure.png";
+  img.src = "assets/figure.webp";
 
   // image geometry (source px)
   const IW = 864, IH = 1152;
@@ -101,16 +104,24 @@
       ctx.translate(0, wy); ctx.scale(1, -0.55); ctx.translate(0, -wy);
       ctx.globalAlpha = 0.22 * st.figA * (1 - st.zoom * 0.5);
       ctx.globalCompositeOperation = "lighter";
-      ctx.filter = "blur(3px)";
+      ctx.filter = "none";
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
       ctx.filter = "none";
     }
 
     // figure above the water line, with a soft dissolve at the waterline
-    const off = document.createElement("canvas");
-    off.width = W; off.height = H;
-    const o = off.getContext("2d");
+    if (!off || off.width !== W || off.height !== H) {
+      off = document.createElement("canvas");
+      off.width = W; off.height = H;
+      octx = off.getContext("2d");
+    } else {
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.globalAlpha = 1;
+      octx.globalCompositeOperation = "source-over";
+      octx.clearRect(0, 0, W, H);
+    }
+    const o = octx;
     o.globalCompositeOperation = "lighter";
     o.globalAlpha = st.figA;
     o.drawImage(img, dx, dy, dw, dh);
@@ -181,7 +192,15 @@
     window.__u = u;
   }
 
-  window.addEventListener("scroll", render, { passive: true });
-  window.addEventListener("resize", render);
+  function requestRender() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      render();
+    });
+  }
+  window.addEventListener("scroll", requestRender, { passive: true });
+  window.addEventListener("resize", requestRender);
   render();
 })();

@@ -5,8 +5,9 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gl = canvas.getContext("webgl", {
     alpha: false,
-    antialias: true,
+    antialias: false,
     premultipliedAlpha: false,
+    powerPreference: "low-power",
   });
 
   if (!gl) {
@@ -488,8 +489,14 @@
     if (reduced) frame(now);
   }
 
+  function pixelRatio() {
+    const dpr = window.devicePixelRatio || 1;
+    const cap = window.innerWidth <= 760 ? 1.15 : 1.6;
+    return Math.min(dpr, cap);
+  }
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = pixelRatio();
     const w = Math.floor(window.innerWidth * dpr);
     const h = Math.floor(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) {
@@ -499,7 +506,7 @@
     gl.viewport(0, 0, w, h);
   }
 
-  function frame(now) {
+  function drawFrame(now) {
     resize();
     const clock = performance.now();
     const state = scrollState();
@@ -547,7 +554,11 @@
     gl.uniform1fv(u.waveAge, age);
     gl.uniform1fv(u.waveSpeed, spd);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (!reduced) raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    drawFrame(now);
+    if (!reduced && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
   window.addEventListener("resize", function () {
@@ -592,7 +603,11 @@
     else raf = requestAnimationFrame(frame);
   });
 
-  window.__renderCell = function () { frame(performance.now()); };
+  window.__renderCell = function () {
+    // Scroll updates uniforms only. The single animation loop draws them.
+    // Reduced-motion has no loop, so redraw immediately.
+    if (reduced) drawFrame(performance.now());
+  };
   frame(performance.now());
 
   function drawFallback() {
