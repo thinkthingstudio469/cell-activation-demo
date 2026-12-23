@@ -8,7 +8,25 @@
   let off = null;
   let octx = null;
   let queued = false;
-  img.onload = function () { ready = true; render(); };
+  let soft = null;
+  let softPad = 16;
+  img.onload = function () {
+    ready = true;
+    // Blur the reflection source once. The old per-frame blur(3px) was soft,
+    // and doing it every scroll was expensive. Source blur is scaled so the
+    // risen figure matches about 3 screen pixels.
+    const risenScale = BODY_H / (FEET_Y - HEAD_Y);
+    const blurSrc = 3 / risenScale;
+    soft = document.createElement("canvas");
+    softPad = Math.ceil(blurSrc * 4);
+    soft.width = img.naturalWidth + softPad * 2;
+    soft.height = img.naturalHeight + softPad * 2;
+    const sctx = soft.getContext("2d");
+    sctx.filter = "blur(" + blurSrc.toFixed(2) + "px)";
+    sctx.drawImage(img, softPad, softPad);
+    sctx.filter = "none";
+    render();
+  };
   img.src = "assets/figure.webp";
 
   // image geometry (source px)
@@ -105,7 +123,11 @@
       ctx.globalAlpha = 0.22 * st.figA * (1 - st.zoom * 0.5);
       ctx.globalCompositeOperation = "lighter";
       ctx.filter = "none";
-      ctx.drawImage(img, dx, dy, dw, dh);
+      const src = soft || img;
+      const pad = soft ? softPad : 0;
+      const sx = dw / IW;
+      const sy = dh / IH;
+      ctx.drawImage(src, dx - pad * sx, dy - pad * sy, dw + pad * 2 * sx, dh + pad * 2 * sy);
       ctx.restore();
       ctx.filter = "none";
     }
